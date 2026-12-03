@@ -21,7 +21,7 @@ public class SeleniumTest {
             System.out.println("Page Title: " + actualTitle);
 
             // Verify the page title
-            assertEquals("PolyCoffee", actualTitle);
+            assertEquals("Trang chủ - Highlands Coffee", actualTitle);
 		} finally {
 			driver.quit();
 		}

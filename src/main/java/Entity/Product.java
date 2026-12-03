@@ -3,7 +3,6 @@ package Entity;
 import java.math.BigDecimal;
 import java.util.List;
 
-import org.apache.tomcat.jakartaee.commons.lang3.builder.EqualsExclude;
 import org.apache.tomcat.jakartaee.commons.lang3.builder.ToStringExclude;
 
 import jakarta.persistence.*;

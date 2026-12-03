@@ -1,0 +1,71 @@
+name: PolyCoffee Y5 CI/CD
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  junit-ci:
+    name: Y3 - Maven Build & JUnit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      # Runs pure/mocked unit & servlet tests in headless/CI mode.
+      # If your DAO tests hit a local SQL Server instance, run the self-hosted job below
+      # or exclude DB-integration tests on ubuntu-latest via -Dtest=...
+      - name: Run JUnit tests with Maven
+        run: mvn -B test -Dtest=DangNhapServletTest
+
+      - name: Package WAR artifact
+        run: mvn -B package -DskipTests
+
+      - name: Upload WAR and Surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: polycoffee-y3-artifacts
+          path: |
+            target/*.war
+            target/surefire-reports/*.xml
+
+  selenium-self-hosted:
+    name: Y4 - DB DAO & Firefox Selenium Suite (Self-Hosted)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [ self-hosted, windows ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      # Pass any non-committed test credentials via GitHub Secrets instead of hardcoding
+      - name: Run DAO & Selenium tests against local Tomcat + SQL Server
+        env:
+          POLYCOFFEE_ADMIN_USER: ${{ secrets.POLYCOFFEE_ADMIN_USER }}
+          POLYCOFFEE_ADMIN_PASS: ${{ secrets.POLYCOFFEE_ADMIN_PASS }}
+        run: mvn -B test -Dtest=*DbTest,AuthSeleniumDbTest,ProductCrudSeleniumDbTest
+
+      - name: Upload test reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: polycoffee-y4-selenium-evidence
+          path: |
+            target/surefire-reports/*.xml
+            target/screenshots/*.png

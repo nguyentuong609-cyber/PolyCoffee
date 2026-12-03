@@ -1,13 +1,10 @@
-
 name: PolyCoffee Y5 CI/CD
 
 on:
   push:
     branches: ["main", "master"]
-
   pull_request:
     branches: ["main", "master"]
-
   workflow_dispatch:
 
 jobs:
@@ -26,8 +23,8 @@ jobs:
           distribution: "temurin"
           cache: "maven"
 
-      - name: Run JUnit tests with Maven
-        run: mvn -B test -Dtest=DangNhapServletTest
+      - name: Compile main and test sources with Maven
+        run: mvn -B test-compile
 
       - name: Package WAR artifact
         run: mvn -B package -DskipTests

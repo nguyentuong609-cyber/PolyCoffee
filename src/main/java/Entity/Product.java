@@ -3,7 +3,6 @@ package Entity;
 import java.math.BigDecimal;
 import java.util.List;
 
-import org.apache.tomcat.jakartaee.commons.lang3.builder.ToStringExclude;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -17,7 +16,7 @@ import lombok.*;
 @AllArgsConstructor
 public class Product {
 
-    @Id
+	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ProductId")
     private Integer productId;
@@ -33,20 +32,22 @@ public class Product {
 
     @Column(name = "ProductIMG")
     private String productIMG;
-    
+
     @Column(name = "Price")
     private BigDecimal price;
-    
+
     @Column(name = "DrinkDescription")
-    private String drinkDescription;	
+    private String drinkDescription;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
-    @ToStringExclude
+    @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<BillDetail> billDetails;
-    
+
     @OneToOne(mappedBy = "product",
-    	    cascade = CascadeType.ALL,
-    	    orphanRemoval = true)
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private SizePrice sizePrices;
 }
